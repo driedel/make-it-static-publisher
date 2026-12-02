@@ -2,26 +2,21 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Make it Static 1.0.0\n"
+"Project-Id-Version: Make it Static Publisher 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T13:32:43+00:00\n"
+"POT-Creation-Date: 2026-12-02T14:47:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: make-it-static-publisher\n"
 
 #. Plugin Name of the plugin
 #: make-it-static.php
-#: includes/class-mis-admin.php:34
-#: includes/class-mis-admin.php:35
-#: includes/class-mis-post-ui.php:155
-#: includes/class-mis-settings.php:128
-#: includes/class-mis-settings.php:129
-msgid "Make it Static"
+msgid "Make it Static Publisher"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -37,6 +32,15 @@ msgstr ""
 #. Author of the plugin
 #: make-it-static.php
 msgid "Danilo Riedel"
+msgstr ""
+
+#: includes/class-mis-admin.php:34
+#: includes/class-mis-admin.php:35
+#: includes/class-mis-post-ui.php:155
+#: includes/class-mis-settings.php:128
+#: includes/class-mis-settings.php:129
+#: assets/js/mis-editor.js:74
+msgid "Make it Static"
 msgstr ""
 
 #: includes/class-mis-admin.php:76
@@ -185,193 +189,193 @@ msgstr ""
 msgid "Build"
 msgstr ""
 
-#: includes/class-mis-admin.php:401
+#: includes/class-mis-admin.php:402
 msgid "Assets"
 msgstr ""
 
-#: includes/class-mis-admin.php:402
+#: includes/class-mis-admin.php:404
 msgid "Pages"
 msgstr ""
 
-#: includes/class-mis-admin.php:403
+#: includes/class-mis-admin.php:406
 msgid "Timing"
 msgstr ""
 
-#: includes/class-mis-admin.php:404
+#: includes/class-mis-admin.php:408
 msgid "Top savings"
 msgstr ""
 
 #. translators: %1$s: number of files, %2$s: original total size, %3$s: final total size, %4$s: percentage saved.
-#: includes/class-mis-admin.php:462
+#: includes/class-mis-admin.php:466
 #, php-format
 msgid "%1$s files · %2$s → %3$s (−%4$s%%)"
 msgstr ""
 
 #. translators: %s: number of uploaded files.
-#: includes/class-mis-admin.php:479
+#: includes/class-mis-admin.php:483
 #, php-format
 msgid "%s files uploaded"
 msgstr ""
 
 #. translators: %1$s: number of pages, %2$s: total page size.
-#: includes/class-mis-admin.php:529
+#: includes/class-mis-admin.php:533
 #, php-format
 msgid "Pages scraped: %1$s (%2$s)"
 msgstr ""
 
-#: includes/class-mis-admin.php:547
+#: includes/class-mis-admin.php:551
 msgid "Path"
 msgstr ""
 
-#: includes/class-mis-admin.php:548
+#: includes/class-mis-admin.php:552
 msgid "Size"
 msgstr ""
 
 #. translators: %d: number of additional pages not listed.
-#: includes/class-mis-admin.php:565
+#: includes/class-mis-admin.php:569
 #, php-format
 msgid "…and %d more"
 msgid_plural "…and %d more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-mis-admin.php:585
+#: includes/class-mis-admin.php:589
 msgid "Images"
 msgstr ""
 
-#: includes/class-mis-admin.php:586
+#: includes/class-mis-admin.php:590
 msgid "CSS"
 msgstr ""
 
-#: includes/class-mis-admin.php:587
+#: includes/class-mis-admin.php:591
 msgid "JS"
 msgstr ""
 
-#: includes/class-mis-admin.php:588
+#: includes/class-mis-admin.php:592
 msgid "Fonts"
 msgstr ""
 
-#: includes/class-mis-admin.php:589
+#: includes/class-mis-admin.php:593
 msgid "Videos"
 msgstr ""
 
-#: includes/class-mis-admin.php:590
+#: includes/class-mis-admin.php:594
 msgid "HTML"
 msgstr ""
 
-#: includes/class-mis-admin.php:591
+#: includes/class-mis-admin.php:595
 msgid "Other"
 msgstr ""
 
-#: includes/class-mis-admin.php:617
+#: includes/class-mis-admin.php:621
 msgid "Type"
 msgstr ""
 
-#: includes/class-mis-admin.php:618
+#: includes/class-mis-admin.php:622
 msgid "Files"
 msgstr ""
 
-#: includes/class-mis-admin.php:619
+#: includes/class-mis-admin.php:623
 msgid "Original"
 msgstr ""
 
-#: includes/class-mis-admin.php:620
+#: includes/class-mis-admin.php:624
 msgid "Final"
 msgstr ""
 
-#: includes/class-mis-admin.php:621
+#: includes/class-mis-admin.php:625
 msgctxt "table column: size change in percent"
 msgid "Δ%"
 msgstr ""
 
-#: includes/class-mis-admin.php:638
+#: includes/class-mis-admin.php:642
 msgid "Total"
 msgstr ""
 
 #. translators: %s: percentage of bytes saved, e.g. "42.5".
-#: includes/class-mis-admin.php:648
+#: includes/class-mis-admin.php:652
 #, php-format
 msgid "−%s%%"
 msgstr ""
 
 #. translators: %1$d: number of videos converted, %2$d: number of cache hits.
-#: includes/class-mis-admin.php:672
+#: includes/class-mis-admin.php:676
 #, php-format
 msgid "%1$d converted, %2$d cache hits"
 msgstr ""
 
-#: includes/class-mis-admin.php:692
+#: includes/class-mis-admin.php:696
 msgctxt "build step"
 msgid "scrape"
 msgstr ""
 
-#: includes/class-mis-admin.php:693
+#: includes/class-mis-admin.php:697
 msgctxt "build step"
 msgid "postprocess"
 msgstr ""
 
-#: includes/class-mis-admin.php:694
+#: includes/class-mis-admin.php:698
 msgctxt "build step"
 msgid "optimize"
 msgstr ""
 
-#: includes/class-mis-admin.php:695
+#: includes/class-mis-admin.php:699
 msgctxt "build step"
 msgid "upload"
 msgstr ""
 
 #. translators: %1$s: build step name, %2$s: duration in seconds.
-#: includes/class-mis-admin.php:705
+#: includes/class-mis-admin.php:709
 #, php-format
 msgid "%1$s %2$ss"
 msgstr ""
 
 #. translators: %1$s: original size, %2$s: final size, %3$s: percentage saved.
-#: includes/class-mis-admin.php:747
+#: includes/class-mis-admin.php:751
 #, php-format
 msgid "%1$s → %2$s (−%3$s%%)"
 msgstr ""
 
-#: includes/class-mis-admin.php:843
+#: includes/class-mis-admin.php:847
 msgid "A static publish job is running…"
 msgstr ""
 
-#: includes/class-mis-admin.php:845
-#: includes/class-mis-admin.php:856
+#: includes/class-mis-admin.php:849
+#: includes/class-mis-admin.php:860
 msgid "View jobs"
 msgstr ""
 
-#: includes/class-mis-admin.php:854
+#: includes/class-mis-admin.php:858
 msgid "The most recent static publish job failed."
 msgstr ""
 
-#: includes/class-mis-admin.php:874
+#: includes/class-mis-admin.php:878
 msgid "Static: running"
 msgstr ""
 
-#: includes/class-mis-admin.php:914
-#: includes/class-mis-admin.php:957
+#: includes/class-mis-admin.php:919
+#: includes/class-mis-admin.php:962
 msgid "Permission denied."
 msgstr ""
 
-#: includes/class-mis-admin.php:920
-#: includes/class-mis-admin.php:963
+#: includes/class-mis-admin.php:925
+#: includes/class-mis-admin.php:968
 msgid "Job not found."
 msgstr ""
 
-#: includes/class-mis-admin.php:924
+#: includes/class-mis-admin.php:929
 msgid "This job is no longer active."
 msgstr ""
 
-#: includes/class-mis-admin.php:945
+#: includes/class-mis-admin.php:950
 msgid "Job cancelled."
 msgstr ""
 
-#: includes/class-mis-admin.php:967
+#: includes/class-mis-admin.php:972
 msgid "Only failed or expired jobs can be retried."
 msgstr ""
 
-#: includes/class-mis-admin.php:979
+#: includes/class-mis-admin.php:984
 msgid "Job re-queued."
 msgstr ""
 
@@ -399,6 +403,7 @@ msgstr ""
 
 #: includes/class-mis-post-ui.php:52
 #: includes/class-mis-post-ui.php:187
+#: assets/js/mis-editor.js:92
 msgid "Publish static"
 msgstr ""
 
@@ -410,12 +415,15 @@ msgstr ""
 #. translators: %d: job row ID.
 #: includes/class-mis-post-ui.php:127
 #: includes/class-mis-post-ui.php:294
-#, php-format
+#: assets/js/mis-editor.js:47
+#, php-format,js-format
 msgid "Static publish queued (job #%d)."
 msgstr ""
 
 #: includes/class-mis-post-ui.php:140
 #: includes/class-mis-post-ui.php:218
+#: assets/js/mis-editor.js:58
+#: assets/js/mis-editor.js:66
 msgid "The static publish request failed."
 msgstr ""
 
@@ -606,4 +614,12 @@ msgstr ""
 
 #: includes/class-mis-settings.php:467
 msgid "Publishing content of these types triggers a static publish."
+msgstr ""
+
+#: assets/js/mis-editor.js:81
+msgid "Publish this post to the static site."
+msgstr ""
+
+#: assets/js/mis-editor.js:91
+msgid "Queuing…"
 msgstr ""

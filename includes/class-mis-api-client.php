@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * HTTP client for the Make it Static API service.
  *
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Thin wrapper around the WP HTTP API for the FastAPI service.
  */
-final class MIS_API_Client {
+final class MISPUB_API_Client {
 
 	/**
 	 * Request timeout in seconds.
@@ -25,10 +25,10 @@ final class MIS_API_Client {
 	private string $base_url;
 
 	/**
-	 * Reads configuration from MIS_Settings.
+	 * Reads configuration from MISPUB_Settings.
 	 */
 	public function __construct() {
-		$this->base_url = trailingslashit( (string) MIS_Settings::get( 'api_base_url', 'http://make-it-static-api:8000' ) );
+		$this->base_url = trailingslashit( (string) MISPUB_Settings::get( 'api_base_url', 'http://make-it-static-api:8000' ) );
 	}
 
 	/**
@@ -77,12 +77,12 @@ final class MIS_API_Client {
 
 		$raw_body = wp_json_encode( $body );
 		if ( false === $raw_body ) {
-			return new WP_Error( 'mis_api_error', __( 'Could not encode the publish request.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_api_error', __( 'Could not encode the publish request.', 'make-it-static-publisher' ) );
 		}
 
 		$headers = array_merge(
 			array( 'Content-Type' => 'application/json' ),
-			MIS_Signer::signature_headers( $raw_body, MIS_Settings::get_secret() )
+			MISPUB_Signer::signature_headers( $raw_body, MISPUB_Settings::get_secret() )
 		);
 
 		$response = wp_remote_post(
@@ -102,7 +102,7 @@ final class MIS_API_Client {
 	 *
 	 * @param string $job_id Job ID returned by publish().
 	 * @return array|WP_Error Decoded job on HTTP 200; WP_Error with code
-	 *                        mis_job_not_found on 404, mis_api_error otherwise.
+	 *                        mispub_job_not_found on 404, mispub_api_error otherwise.
 	 */
 	public function get_job( string $job_id ) {
 		$response = wp_remote_get(
@@ -110,7 +110,7 @@ final class MIS_API_Client {
 			array( 'timeout' => self::TIMEOUT )
 		);
 
-		return $this->decode_response( $response, 404, 'mis_job_not_found' );
+		return $this->decode_response( $response, 404, 'mispub_job_not_found' );
 	}
 
 	/**
@@ -184,7 +184,7 @@ final class MIS_API_Client {
 				$status
 			);
 
-		$code = ( $special_status === $status && '' !== $special_code ) ? $special_code : 'mis_api_error';
+		$code = ( $special_status === $status && '' !== $special_code ) ? $special_code : 'mispub_api_error';
 
 		return new WP_Error( $code, $detail, $status );
 	}

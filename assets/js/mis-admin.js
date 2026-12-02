@@ -18,13 +18,13 @@
 
 	function post( data ) {
 		var body = new URLSearchParams();
-		body.set( 'nonce', window.misAdmin.nonce );
+		body.set( 'nonce', window.mispubAdmin.nonce );
 		Object.keys( data ).forEach( function ( key ) {
 			body.set( key, data[ key ] );
 		} );
 
 		return window
-			.fetch( window.misAdmin.ajaxurl, {
+			.fetch( window.mispubAdmin.ajaxurl, {
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
@@ -48,7 +48,7 @@
 		if ( json && json.data && json.data.message ) {
 			return json.data.message;
 		}
-		return window.misAdmin.strings.requestFailed;
+		return window.mispubAdmin.strings.requestFailed;
 	}
 
 	function updateBadge( row, status ) {
@@ -71,15 +71,15 @@
 		var row = button.closest( 'tr' );
 		var msg = row ? row.querySelector( '.mis-action-msg' ) : null;
 
-		if ( action === 'cancel' && ! window.confirm( window.misAdmin.strings.confirmCancel ) ) {
+		if ( action === 'cancel' && ! window.confirm( window.mispubAdmin.strings.confirmCancel ) ) {
 			return;
 		}
 
 		button.disabled = true;
-		setMessage( msg, window.misAdmin.strings.working, false );
+		setMessage( msg, window.mispubAdmin.strings.working, false );
 
 		post( {
-			action: action === 'cancel' ? 'mis_cancel_job' : 'mis_retry_job',
+			action: action === 'cancel' ? 'mispub_cancel_job' : 'mispub_retry_job',
 			row_id: rowId
 		} )
 			.then( function ( json ) {
@@ -98,7 +98,7 @@
 				}
 			} )
 			.catch( function () {
-				setMessage( msg, window.misAdmin.strings.requestFailed, true );
+				setMessage( msg, window.mispubAdmin.strings.requestFailed, true );
 				button.disabled = false;
 			} );
 	}
@@ -114,7 +114,7 @@
 		row.hidden = ! expanded;
 		button.setAttribute( 'aria-expanded', expanded ? 'true' : 'false' );
 
-		var strings = window.misAdmin.strings || {};
+		var strings = window.mispubAdmin.strings || {};
 		button.textContent = expanded
 			? strings.hideDetails || 'Hide details'
 			: strings.viewDetails || 'View details';
@@ -124,15 +124,15 @@
 		var msg = document.getElementById( 'mis-republish-msg' );
 
 		button.disabled = true;
-		setMessage( msg, window.misAdmin.strings.working, false );
+		setMessage( msg, window.mispubAdmin.strings.working, false );
 
 		post( {
-			action: 'mis_publish_now',
+			action: 'mispub_publish_now',
 			post_id: 0
 		} )
 			.then( function ( json ) {
 				if ( json && json.success ) {
-					setMessage( msg, window.misAdmin.strings.publishQueued, false );
+					setMessage( msg, window.mispubAdmin.strings.publishQueued, false );
 					window.setTimeout( function () {
 						window.location.reload();
 					}, 1200 );
@@ -142,7 +142,7 @@
 				}
 			} )
 			.catch( function () {
-				setMessage( msg, window.misAdmin.strings.requestFailed, true );
+				setMessage( msg, window.mispubAdmin.strings.requestFailed, true );
 				button.disabled = false;
 			} );
 	}

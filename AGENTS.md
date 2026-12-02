@@ -21,35 +21,35 @@ The plugin is a **pure HTTP client**. It does not scrape, optimize, or upload an
 ## Repository layout
 
 ```
-make-it-static.php          Plugin bootstrap: header, constants (MIS_VERSION, MIS_PLUGIN_DIR/URL),
-                            activation/deactivation hooks, starts MIS_Plugin singleton.
+make-it-static.php          Plugin bootstrap: header, constants (MISPUB_VERSION, MISPUB_PLUGIN_DIR/URL),
+                            activation/deactivation hooks, starts MISPUB_Plugin singleton.
 uninstall.php               Full cleanup (multisite-aware): deletes option, transients, cron hooks,
-                            drops the mis_jobs table.
-includes/                   All plugin classes, one class per file, no autoloader (MIS_Plugin
+                            drops the mispub_jobs table.
+includes/                   All plugin classes, one class per file, no autoloader (MISPUB_Plugin
                             require_once's each file explicitly):
   class-mis-plugin.php      Singleton bootstrap; loads class files and calls each component's
                             static register() on plugins_loaded.
-  class-mis-settings.php    Single `mis_settings` option (defaults, get/get_all/get_secret),
+  class-mis-settings.php    Single `mispub_settings` option (defaults, get/get_all/get_secret),
                             Settings API page under Settings → Make it Static, sanitize(),
                             test-connection AJAX. The MAKE_IT_STATIC_HMAC_SECRET constant in
                             wp-config.php takes precedence over the stored secret.
-  class-mis-signer.php      MIS_Signer::signature_headers() — HMAC headers for POST /publish.
+  class-mis-signer.php      MISPUB_Signer::signature_headers() — HMAC headers for POST /publish.
   class-mis-api-client.php  Thin WP HTTP API wrapper: publish(), get_job(), cancel_job(), health().
                             JSON body is encoded exactly once so the same bytes are signed and sent.
                             15 s timeout. Surfaces the API's `detail` field in WP_Error messages.
   class-mis-publisher.php   Debounced publish orchestration: post-status/trash/delete triggers,
-                            pending/follow-up transients, single-event cron `mis_run_publish`,
+                            pending/follow-up transients, single-event cron `mispub_run_publish`,
                             builds the publish payload, publish_now() / republish_row().
-  class-mis-poller.php      30-second WP-Cron poller (`mis_poll_jobs`, custom `mis_30s` schedule);
+  class-mis-poller.php      30-second WP-Cron poller (`mispub_poll_jobs`, custom `mispub_30s` schedule);
                             reconciles each active row with the service, drives auto-retries.
                             Activation must add the cron schedule filter before scheduling.
-  class-mis-job-store.php   CRUD for the `{prefix}mis_jobs` table (created via dbDelta on
+  class-mis-job-store.php   CRUD for the `{prefix}mispub_jobs` table (created via dbDelta on
                             activation). Defines the status vocabulary (RQ statuses + `expired`)
                             and terminal-state helpers; payload/result stored as JSON.
   class-mis-admin.php       Top-level "Make it Static" jobs screen, admin notices, admin-bar
                             "Static: running" indicator, cancel/retry AJAX actions.
   class-mis-post-ui.php     Post-level UI: "Publish static" row action, classic meta box,
-                            block editor sidebar, mis_publish_now AJAX.
+                            block editor sidebar, mispub_publish_now AJAX.
 assets/css/mis-admin.css    Styles for the jobs screen.
 assets/js/                  Vanilla JS (no build step, no framework): mis-admin.js (jobs page,
                             fetch-based AJAX), mis-settings.js (test connection), mis-editor.js
@@ -80,18 +80,18 @@ README.md                   Developer/user documentation (architecture, Docker s
   ```
 
 - Every PHP file starts with `defined( 'ABSPATH' ) || exit;` (uninstall.php guards on `WP_UNINSTALL_PLUGIN`).
-- Classes are named `MIS_*` in `includes/class-mis-*.php`; constants/options/hooks/transients are prefixed `mis_`/`MIS_`. Each component exposes a static `register()` that wires its hooks; `MIS_Plugin::init()` calls them on `plugins_loaded`.
+- Classes are named `MISPUB_*` in `includes/class-mis-*.php`; constants/options/hooks/transients are prefixed `mispub_`/`MISPUB_`. WordPress.org requires a distinctive prefix of at least 4 characters, which is why the prefix is `mispub_` (the original 3-char `mis_`/`MIS_` was rejected in review). Each component exposes a static `register()` that wires its hooks; `MISPUB_Plugin::init()` calls them on `plugins_loaded`. Deliberately NOT renamed (keep-list): file names `class-mis-*.php`, CSS classes/ids and keyframes (`mis-*`, e.g. `.mis-badge`, `@keyframes mis-spin`), the settings page slug `make-it-static` (and its `settings_page_make-it-static` hook), the `MAKE_IT_STATIC_HMAC_SECRET` constant, and Docker/service names like `make-it-static-api`.
 - All user-facing strings are internationalized with the `make-it-static-publisher` text domain; escape on output (`esc_html__`, `esc_attr`, etc.). Regenerate `languages/make-it-static-publisher.pot` (e.g. `wp i18n make-pot`) when adding strings.
-- SQL goes through `$wpdb->prepare()`; interpolated table names carry a `phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared` annotation (existing convention). Direct queries against the custom `mis_jobs` table also carry justified ignores for `WordPress.DB.DirectDatabaseQuery.*` (no higher-level API exists for custom tables and the 30s poller must read fresh rows) and `PluginCheck.Security.DirectDB.UnescapedDBParameter` (the table name derives from `$wpdb->prefix` only); `uninstall.php`'s `DROP TABLE` carries the `SchemaChange` ignore — dropping the plugin's own table on uninstall is the expected behavior. Never silence a Plugin Check finding without a reason in the annotation.
-- AJAX handlers verify the shared `mis_admin_nonce` (`check_ajax_referer`) and a capability (`manage_options` or `edit_post`) before acting.
+- SQL goes through `$wpdb->prepare()`; interpolated table names carry a `phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared` annotation (existing convention). Direct queries against the custom `mispub_jobs` table also carry justified ignores for `WordPress.DB.DirectDatabaseQuery.*` (no higher-level API exists for custom tables and the 30s poller must read fresh rows) and `PluginCheck.Security.DirectDB.UnescapedDBParameter` (the table name derives from `$wpdb->prefix` only); `uninstall.php`'s `DROP TABLE` carries the `SchemaChange` ignore — dropping the plugin's own table on uninstall is the expected behavior. Never silence a Plugin Check finding without a reason in the annotation.
+- AJAX handlers verify the shared `mispub_admin_nonce` (`check_ajax_referer`) and a capability (`manage_options` or `edit_post`) before acting.
 - Docblocks on every class and method (WordPress style, `@package` tag; note: job-store/poller files use `@package Make_It_Static`, the rest `MakeItStatic`).
 
 ## Key runtime behavior to respect when editing
 
-- **Sign exactly the bytes you send.** `MIS_API_Client::publish()` JSON-encodes the body once and both signs and sends that string; never re-encode between signing and sending.
+- **Sign exactly the bytes you send.** `MISPUB_API_Client::publish()` JSON-encodes the body once and both signs and sends that string; never re-encode between signing and sending.
 - **The timestamp is not part of the signed message**; the server only checks it is within ±300 s.
-- **One active job at a time**, at most one queued follow-up — enforced by transients (`mis_pending_publish`, `mis_followup_publish`) plus the single scheduled `mis_run_publish` event. Whole-site requests (post_id 0) win over single-post requests.
-- Job statuses are validated against `MIS_Job_Store::STATUSES`; terminal set is `finished`, `failed`, `stopped`, `canceled`, with `expired` as a local-only state for server-side result expiry (404 on poll).
+- **One active job at a time**, at most one queued follow-up — enforced by transients (`mispub_pending_publish`, `mispub_followup_publish`) plus the single scheduled `mispub_run_publish` event. Whole-site requests (post_id 0) win over single-post requests.
+- Job statuses are validated against `MISPUB_Job_Store::STATUSES`; terminal set is `finished`, `failed`, `stopped`, `canceled`, with `expired` as a local-only state for server-side result expiry (404 on poll).
 - The `options` payload is **omitted when all five optimization flags are on** (service default); it is sent only when something is disabled.
 - `post_id` in the publish payload must be truthy server-side: whole-site publishes send the front-page ID (or 1).
 - Deactivation clears cron hooks but keeps settings and the jobs table; uninstall removes everything (multisite-aware via `switch_to_blog`).
@@ -102,7 +102,7 @@ There is **no automated test suite** in this repository (no PHPUnit, no JS tests
 
 1. **PHPCS** with the WordPress-Core standard (see command above) — runs on pushes to `main`, all PRs, and `v*` tags.
 2. **WordPress Plugin Check** (`wp plugin check make-it-static-publisher`) — CI spins up MySQL 8 + a WP-CLI-installed WordPress, activates the plugin, and runs the official plugin-check plugin.
-3. **Release gate** — `deploy.yml` runs a `verify` job (version alignment + PHPCS Core/Extra) that must pass before the SVN deploy and asset sync; the version trio (tag, `Version:`/`MIS_VERSION`, `Stable tag:`) plus changelog entries is enforced there.
+3. **Release gate** — `deploy.yml` runs a `verify` job (version alignment + PHPCS Core/Extra) that must pass before the SVN deploy and asset sync; the version trio (tag, `Version:`/`MISPUB_VERSION`, `Stable tag:`) plus changelog entries is enforced there.
 4. **WordPress.org compliance skill** — the rules above are maintained as a project skill at `.kimi-code/skills/wp-org-compliance/SKILL.md` (text domain = slug, escaping/annotation conventions, package hygiene, submission/release process, local verification commands). Consult it whenever changing user-facing code or preparing a release.
 
 Manual verification requires a running Make it Static service (or a stub of its four endpoints). The settings screen's **Test connection** button pings `GET /health` and reports Redis availability.
@@ -111,7 +111,7 @@ Manual verification requires a running Make it Static service (or a stub of its 
 
 Releases follow **Semantic Versioning** and publish to WordPress.org via GitHub Actions:
 
-1. Bump the `Version:` header in `make-it-static.php` and the `MIS_VERSION` constant.
+1. Bump the `Version:` header in `make-it-static.php` and the `MISPUB_VERSION` constant.
 2. Update `Stable tag:` in `readme.txt`.
 3. Add the release entry to `readme.txt` (`== Changelog ==` and `== Upgrade Notice ==`) and to `CHANGELOG.md` (Keep a Changelog format).
 4. Commit, `git tag vX.Y.Z`, push the tag.

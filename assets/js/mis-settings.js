@@ -4,7 +4,7 @@
 ( function () {
 	'use strict';
 
-	var cfg = window.misSettings || {};
+	var cfg = window.mispubSettings || {};
 	var btn = document.getElementById( 'mis-test-connection' );
 	var out = document.getElementById( 'mis-test-result' );
 
@@ -23,7 +23,7 @@
 				method: 'POST',
 				credentials: 'same-origin',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: 'action=mis_test_connection&nonce=' + encodeURIComponent( cfg.nonce )
+				body: 'action=mispub_test_connection&nonce=' + encodeURIComponent( cfg.nonce )
 			} )
 			.then( function ( response ) {
 				return response.json();

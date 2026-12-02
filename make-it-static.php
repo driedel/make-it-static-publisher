@@ -17,35 +17,35 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MIS_VERSION', '1.0.0' );
-define( 'MIS_PLUGIN_FILE', __FILE__ );
-define( 'MIS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
-define( 'MIS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'MISPUB_VERSION', '1.0.0' );
+define( 'MISPUB_PLUGIN_FILE', __FILE__ );
+define( 'MISPUB_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'MISPUB_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
-require_once MIS_PLUGIN_DIR . 'includes/class-mis-plugin.php';
+require_once MISPUB_PLUGIN_DIR . 'includes/class-mis-plugin.php';
 
 /**
  * Runs on plugin activation: creates the jobs table and schedules the poller.
  */
-function mis_activate(): void {
-	if ( class_exists( 'MIS_Job_Store' ) ) {
-		MIS_Job_Store::install();
+function mispub_activate(): void {
+	if ( class_exists( 'MISPUB_Job_Store' ) ) {
+		MISPUB_Job_Store::install();
 	}
-	if ( class_exists( 'MIS_Poller' ) ) {
-		MIS_Poller::activate();
+	if ( class_exists( 'MISPUB_Poller' ) ) {
+		MISPUB_Poller::activate();
 	}
 }
-register_activation_hook( __FILE__, 'mis_activate' );
+register_activation_hook( __FILE__, 'mispub_activate' );
 
 /**
  * Runs on plugin deactivation: stops the poller and any pending publish event.
  */
-function mis_deactivate(): void {
-	if ( class_exists( 'MIS_Poller' ) ) {
-		MIS_Poller::deactivate();
+function mispub_deactivate(): void {
+	if ( class_exists( 'MISPUB_Poller' ) ) {
+		MISPUB_Poller::deactivate();
 	}
-	wp_clear_scheduled_hook( 'mis_run_publish' );
+	wp_clear_scheduled_hook( 'mispub_run_publish' );
 }
-register_deactivation_hook( __FILE__, 'mis_deactivate' );
+register_deactivation_hook( __FILE__, 'mispub_deactivate' );
 
-MIS_Plugin::instance();
+MISPUB_Plugin::instance();

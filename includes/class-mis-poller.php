@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * WP-Cron poller for Make it Static jobs.
  *
@@ -10,10 +10,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Polls the service for the status of active jobs and drives retries.
  */
-class MIS_Poller {
+class MISPUB_Poller {
 
-	const CRON_HOOK     = 'mis_poll_jobs';
-	const CRON_SCHEDULE = 'mis_30s';
+	const CRON_HOOK     = 'mispub_poll_jobs';
+	const CRON_SCHEDULE = 'mispub_30s';
 
 	/**
 	 * Wire the cron schedule and the poll hook.
@@ -67,14 +67,14 @@ class MIS_Poller {
 	 * Poll every active job. A failure on one job must not affect the rest.
 	 */
 	public static function poll(): void {
-		$rows = MIS_Job_Store::get_active();
+		$rows = MISPUB_Job_Store::get_active();
 
 		if ( empty( $rows ) ) {
 			return;
 		}
 
-		$client      = new MIS_API_Client();
-		$retry_count = (int) MIS_Settings::get( 'retry_count', 3 );
+		$client      = new MISPUB_API_Client();
+		$retry_count = (int) MISPUB_Settings::get( 'retry_count', 3 );
 
 		foreach ( $rows as $row ) {
 			try {
@@ -89,15 +89,15 @@ class MIS_Poller {
 	 * Poll a single job row and reconcile its status with the service.
 	 *
 	 * @param array          $row         Normalized store row.
-	 * @param MIS_API_Client $client      API client.
+	 * @param MISPUB_API_Client $client      API client.
 	 * @param int            $retry_count Max republish attempts.
 	 */
-	private static function poll_row( array $row, MIS_API_Client $client, int $retry_count ): void {
+	private static function poll_row( array $row, MISPUB_API_Client $client, int $retry_count ): void {
 		$job_id = isset( $row['job_id'] ) ? (string) $row['job_id'] : '';
 
 		if ( '' === $job_id ) {
 			// A row without a service job id can never finish polling.
-			MIS_Job_Store::update(
+			MISPUB_Job_Store::update(
 				(int) $row['id'],
 				array(
 					'status' => 'failed',
@@ -110,9 +110,9 @@ class MIS_Poller {
 		$job = $client->get_job( $job_id );
 
 		if ( is_wp_error( $job ) ) {
-			if ( 'mis_job_not_found' === $job->get_error_code() ) {
+			if ( 'mispub_job_not_found' === $job->get_error_code() ) {
 				// Results expire server-side ~1h after the job ends.
-				MIS_Job_Store::update( (int) $row['id'], array( 'status' => 'expired' ) );
+				MISPUB_Job_Store::update( (int) $row['id'], array( 'status' => 'expired' ) );
 			}
 			// Any other error is treated as transient; retry on the next run.
 			return;
@@ -124,14 +124,14 @@ class MIS_Poller {
 			return;
 		}
 
-		if ( ! MIS_Job_Store::is_terminal( $status ) ) {
-			MIS_Job_Store::update( (int) $row['id'], array( 'status' => $status ) );
+		if ( ! MISPUB_Job_Store::is_terminal( $status ) ) {
+			MISPUB_Job_Store::update( (int) $row['id'], array( 'status' => $status ) );
 			return;
 		}
 
 		switch ( $status ) {
 			case 'finished':
-				MIS_Job_Store::update(
+				MISPUB_Job_Store::update(
 					(int) $row['id'],
 					array(
 						'status' => 'finished',
@@ -143,10 +143,10 @@ class MIS_Poller {
 
 			case 'failed':
 				if ( (int) $row['attempts'] < $retry_count ) {
-					$republished = MIS_Publisher::republish_row( $row );
+					$republished = MISPUB_Publisher::republish_row( $row );
 
 					if ( is_wp_error( $republished ) ) {
-						MIS_Job_Store::update(
+						MISPUB_Job_Store::update(
 							(int) $row['id'],
 							array(
 								'status' => 'failed',
@@ -158,7 +158,7 @@ class MIS_Poller {
 					return;
 				}
 
-				MIS_Job_Store::update(
+				MISPUB_Job_Store::update(
 					(int) $row['id'],
 					array(
 						'status' => 'failed',
@@ -175,7 +175,7 @@ class MIS_Poller {
 					$update['error'] = $job['error'];
 				}
 
-				MIS_Job_Store::update( (int) $row['id'], $update );
+				MISPUB_Job_Store::update( (int) $row['id'], $update );
 		}
 	}
 }

@@ -1,5 +1,5 @@
 === Make it Static Publisher ===
-Contributors: driedel
+Contributors: daniloriedel
 Tags: static, static site, cache, performance, deployment
 Requires at least: 6.0
 Tested up to: 7.1
@@ -91,7 +91,7 @@ Released on 2026-11-27. First public release.
 * Configurable API base URL, HMAC secret (settings field or `MAKE_IT_STATIC_HMAC_SECRET` PHP constant), scrape URL base override, CloudFront distribution ID, extra CDN domains, and optimization options (bundle CSS, bundle JS, compress images, compress HTML, convert fonts).
 * Automatic publishing on post publish/update and whole-site re-publish on trash/delete, with configurable debounce and coalescing (at most one active job plus one queued follow-up).
 * New **Automatic publish** setting with three modes: *Every save*, *Only first publish*, and *Manual only*.
-* Asynchronous job tracking in a custom `mis_jobs` database table, polled via WP-Cron every 30 seconds.
+* Asynchronous job tracking in a custom `mispub_jobs` database table, polled via WP-Cron every 30 seconds.
 * Automatic retries of failed jobs by re-publishing (configurable retry count).
 * Job status admin screen with publish-now, retry, and cancel actions; jobs show the post title or "Whole site", a one-line result summary, and an expandable full-width row with the full result and build report (pages scraped, per-type asset savings with percentages, step timings, video conversion/cache stats, top savings).
 * The site's `home_url()` host (with port, when non-standard) is automatically added to the extra CDN domains when it differs from the scrape base host.

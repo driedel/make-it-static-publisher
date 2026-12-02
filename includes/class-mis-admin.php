@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * Admin jobs screen, notices and admin bar indicator.
  *
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Renders the jobs list page and handles its AJAX actions.
  */
-class MIS_Admin {
+class MISPUB_Admin {
 
 	/**
 	 * Wire up hooks.
@@ -20,10 +20,10 @@ class MIS_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_notices' ) );
 		add_action( 'admin_bar_menu', array( __CLASS__, 'admin_bar_node' ), 100 );
-		add_action( 'admin_head', array( __CLASS__, 'admin_bar_styles' ) );
-		add_action( 'wp_head', array( __CLASS__, 'admin_bar_styles' ) );
-		add_action( 'wp_ajax_mis_cancel_job', array( __CLASS__, 'ajax_cancel_job' ) );
-		add_action( 'wp_ajax_mis_retry_job', array( __CLASS__, 'ajax_retry_job' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'admin_bar_styles' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'admin_bar_styles' ) );
+		add_action( 'wp_ajax_mispub_cancel_job', array( __CLASS__, 'ajax_cancel_job' ) );
+		add_action( 'wp_ajax_mispub_retry_job', array( __CLASS__, 'ajax_retry_job' ) );
 	}
 
 	/**
@@ -34,7 +34,7 @@ class MIS_Admin {
 			esc_html__( 'Make it Static', 'make-it-static-publisher' ),
 			esc_html__( 'Make it Static', 'make-it-static-publisher' ),
 			'manage_options',
-			'mis-jobs',
+			'mispub-jobs',
 			array( __CLASS__, 'render_jobs_page' ),
 			'dashicons-download',
 			80
@@ -47,31 +47,31 @@ class MIS_Admin {
 	 * @param string $hook_suffix Current admin page hook suffix.
 	 */
 	public static function enqueue_assets( string $hook_suffix ): void {
-		if ( 'toplevel_page_mis-jobs' !== $hook_suffix ) {
+		if ( 'toplevel_page_mispub-jobs' !== $hook_suffix ) {
 			return;
 		}
 
 		wp_enqueue_style(
 			'mis-admin',
-			MIS_PLUGIN_URL . 'assets/css/mis-admin.css',
+			MISPUB_PLUGIN_URL . 'assets/css/mis-admin.css',
 			array(),
-			MIS_VERSION
+			MISPUB_VERSION
 		);
 
 		wp_enqueue_script(
 			'mis-admin',
-			MIS_PLUGIN_URL . 'assets/js/mis-admin.js',
+			MISPUB_PLUGIN_URL . 'assets/js/mis-admin.js',
 			array(),
-			MIS_VERSION,
+			MISPUB_VERSION,
 			true
 		);
 
 		wp_localize_script(
 			'mis-admin',
-			'misAdmin',
+			'mispubAdmin',
 			array(
 				'ajaxurl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'mis_admin_nonce' ),
+				'nonce'   => wp_create_nonce( 'mispub_admin_nonce' ),
 				'strings' => array(
 					'working'       => __( 'Working…', 'make-it-static-publisher' ),
 					'requestFailed' => __( 'The request failed. Please try again.', 'make-it-static-publisher' ),
@@ -92,7 +92,7 @@ class MIS_Admin {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'make-it-static-publisher' ) );
 		}
 
-		$jobs         = MIS_Job_Store::get_recent( 50 );
+		$jobs         = MISPUB_Job_Store::get_recent( 50 );
 		$settings_url = admin_url( 'options-general.php?page=make-it-static' );
 		?>
 		<div class="wrap mis-jobs">
@@ -141,7 +141,7 @@ class MIS_Admin {
 	private static function render_job_row( array $row ): void {
 		$status      = isset( $row['status'] ) ? (string) $row['status'] : '';
 		$group       = self::status_group( $status );
-		$is_active   = ! MIS_Job_Store::is_terminal( $status ) && 'expired' !== $status;
+		$is_active   = ! MISPUB_Job_Store::is_terminal( $status ) && 'expired' !== $status;
 		$can_retry   = in_array( $status, array( 'failed', 'expired' ), true );
 		$job_id      = isset( $row['job_id'] ) ? (string) $row['job_id'] : '';
 		$short_id    = strlen( $job_id ) > 12 ? substr( $job_id, 0, 12 ) . '…' : $job_id;
@@ -837,26 +837,26 @@ class MIS_Admin {
 		}
 
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( $screen && 'toplevel_page_mis-jobs' === $screen->id ) {
+		if ( $screen && 'toplevel_page_mispub-jobs' === $screen->id ) {
 			return; // The jobs page already surfaces this state inline.
 		}
 
-		if ( MIS_Job_Store::count_active() > 0 ) {
+		if ( MISPUB_Job_Store::count_active() > 0 ) {
 			printf(
 				'<div class="notice notice-info"><p>%s <a href="%s">%s</a></p></div>',
 				esc_html__( 'A static publish job is running…', 'make-it-static-publisher' ),
-				esc_url( admin_url( 'admin.php?page=mis-jobs' ) ),
+				esc_url( admin_url( 'admin.php?page=mispub-jobs' ) ),
 				esc_html__( 'View jobs', 'make-it-static-publisher' )
 			);
 			return;
 		}
 
-		$recent = MIS_Job_Store::get_recent( 1 );
+		$recent = MISPUB_Job_Store::get_recent( 1 );
 		if ( ! empty( $recent ) && 'failed' === ( $recent[0]['status'] ?? '' ) ) {
 			printf(
 				'<div class="notice notice-error"><p>%s <a href="%s">%s</a></p></div>',
 				esc_html__( 'The most recent static publish job failed.', 'make-it-static-publisher' ),
-				esc_url( admin_url( 'admin.php?page=mis-jobs' ) ),
+				esc_url( admin_url( 'admin.php?page=mispub-jobs' ) ),
 				esc_html__( 'View jobs', 'make-it-static-publisher' )
 			);
 		}
@@ -868,7 +868,7 @@ class MIS_Admin {
 	 * @param WP_Admin_Bar $wp_admin_bar Admin bar instance.
 	 */
 	public static function admin_bar_node( WP_Admin_Bar $wp_admin_bar ): void {
-		if ( ! current_user_can( 'manage_options' ) || MIS_Job_Store::count_active() < 1 ) {
+		if ( ! current_user_can( 'manage_options' ) || MISPUB_Job_Store::count_active() < 1 ) {
 			return;
 		}
 
@@ -876,59 +876,60 @@ class MIS_Admin {
 			array(
 				'id'    => 'mis-status',
 				'title' => '<span class="mis-admin-bar-spinner"></span>' . esc_html__( 'Static: running', 'make-it-static-publisher' ),
-				'href'  => admin_url( 'admin.php?page=mis-jobs' ),
+				'href'  => admin_url( 'admin.php?page=mispub-jobs' ),
 			)
 		);
 	}
 
 	/**
-	 * Print the small spinner style for the admin bar node (front and back end).
+	 * Enqueue the small spinner style for the admin bar node (front and back end).
 	 */
 	public static function admin_bar_styles(): void {
-		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) || MIS_Job_Store::count_active() < 1 ) {
+		if ( ! is_admin_bar_showing() || ! current_user_can( 'manage_options' ) || MISPUB_Job_Store::count_active() < 1 ) {
 			return;
 		}
-		?>
-		<style id="mis-admin-bar">
-			#wpadminbar #wp-admin-bar-mis-status .mis-admin-bar-spinner {
-				display: inline-block;
-				width: 10px;
-				height: 10px;
-				margin-right: 6px;
-				border: 2px solid currentColor;
-				border-top-color: transparent;
-				border-radius: 50%;
-				vertical-align: -1px;
-				animation: mis-spin 0.8s linear infinite;
-			}
-			@keyframes mis-spin {
-				to { transform: rotate( 360deg ); }
-			}
-		</style>
-		<?php
+
+		$css = '#wpadminbar #wp-admin-bar-mis-status .mis-admin-bar-spinner {'
+			. 'display: inline-block;'
+			. 'width: 10px;'
+			. 'height: 10px;'
+			. 'margin-right: 6px;'
+			. 'border: 2px solid currentColor;'
+			. 'border-top-color: transparent;'
+			. 'border-radius: 50%;'
+			. 'vertical-align: -1px;'
+			. 'animation: mis-spin 0.8s linear infinite;'
+			. '}'
+			. '@keyframes mis-spin {'
+			. 'to { transform: rotate( 360deg ); }'
+			. '}';
+
+		wp_register_style( 'mispub-admin-bar', false, array(), MISPUB_VERSION );
+		wp_enqueue_style( 'mispub-admin-bar' );
+		wp_add_inline_style( 'mispub-admin-bar', $css );
 	}
 
 	/**
 	 * AJAX: cancel an active job.
 	 */
 	public static function ajax_cancel_job(): void {
-		check_ajax_referer( 'mis_admin_nonce', 'nonce' );
+		check_ajax_referer( 'mispub_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'make-it-static-publisher' ) ), 403 );
 		}
 
 		$row_id = isset( $_POST['row_id'] ) ? absint( $_POST['row_id'] ) : 0;
-		$row    = $row_id ? MIS_Job_Store::get( $row_id ) : null;
+		$row    = $row_id ? MISPUB_Job_Store::get( $row_id ) : null;
 		if ( ! $row ) {
 			wp_send_json_error( array( 'message' => __( 'Job not found.', 'make-it-static-publisher' ) ), 404 );
 		}
 
-		if ( MIS_Job_Store::is_terminal( (string) $row['status'] ) || 'expired' === $row['status'] ) {
+		if ( MISPUB_Job_Store::is_terminal( (string) $row['status'] ) || 'expired' === $row['status'] ) {
 			wp_send_json_error( array( 'message' => __( 'This job is no longer active.', 'make-it-static-publisher' ) ), 409 );
 		}
 
-		$client   = new MIS_API_Client();
+		$client   = new MISPUB_API_Client();
 		$response = $client->cancel_job( (string) $row['job_id'] );
 		if ( is_wp_error( $response ) ) {
 			wp_send_json_error( array( 'message' => $response->get_error_message() ), 400 );
@@ -941,7 +942,7 @@ class MIS_Admin {
 			$status = self::sanitize_status( (string) $job['status'] );
 		}
 
-		MIS_Job_Store::update( $row_id, array( 'status' => $status ) );
+		MISPUB_Job_Store::update( $row_id, array( 'status' => $status ) );
 
 		wp_send_json_success(
 			array(
@@ -955,14 +956,14 @@ class MIS_Admin {
 	 * AJAX: retry a failed or expired job.
 	 */
 	public static function ajax_retry_job(): void {
-		check_ajax_referer( 'mis_admin_nonce', 'nonce' );
+		check_ajax_referer( 'mispub_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'make-it-static-publisher' ) ), 403 );
 		}
 
 		$row_id = isset( $_POST['row_id'] ) ? absint( $_POST['row_id'] ) : 0;
-		$row    = $row_id ? MIS_Job_Store::get( $row_id ) : null;
+		$row    = $row_id ? MISPUB_Job_Store::get( $row_id ) : null;
 		if ( ! $row ) {
 			wp_send_json_error( array( 'message' => __( 'Job not found.', 'make-it-static-publisher' ) ), 404 );
 		}
@@ -971,7 +972,7 @@ class MIS_Admin {
 			wp_send_json_error( array( 'message' => __( 'Only failed or expired jobs can be retried.', 'make-it-static-publisher' ) ), 409 );
 		}
 
-		$result = MIS_Publisher::republish_row( $row );
+		$result = MISPUB_Publisher::republish_row( $row );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 		}
@@ -992,7 +993,7 @@ class MIS_Admin {
 	 */
 	private static function sanitize_status( string $status ): string {
 		$status  = sanitize_key( $status );
-		$allowed = array_merge( MIS_Job_Store::TERMINAL, array( 'queued', 'started', 'deferred', 'scheduled', 'expired' ) );
+		$allowed = array_merge( MISPUB_Job_Store::TERMINAL, array( 'queued', 'started', 'deferred', 'scheduled', 'expired' ) );
 		return in_array( $status, $allowed, true ) ? $status : 'queued';
 	}
 }

@@ -25,12 +25,12 @@
 			setUi( { busy: true, message: '', isError: false } );
 
 			var body = new window.FormData();
-			body.append( 'action', 'mis_publish_now' );
-			body.append( 'nonce', window.misEditor.nonce );
+			body.append( 'action', 'mispub_publish_now' );
+			body.append( 'nonce', window.mispubEditor.nonce );
 			body.append( 'post_id', postId );
 
 			window
-				.fetch( window.misEditor.ajaxurl, {
+				.fetch( window.mispubEditor.ajaxurl, {
 					method: 'POST',
 					credentials: 'same-origin',
 					body: body,
@@ -44,7 +44,7 @@
 							busy: false,
 							message: sprintf(
 								/* translators: %d: job row ID. */
-								__( 'Static publish queued (job #%d).', 'make-it-static' ),
+								__( 'Static publish queued (job #%d).', 'make-it-static-publisher' ),
 								resp.data.job.id
 							),
 							isError: false,
@@ -55,7 +55,7 @@
 							message:
 								resp && resp.data && resp.data.message
 									? resp.data.message
-									: __( 'The static publish request failed.', 'make-it-static' ),
+									: __( 'The static publish request failed.', 'make-it-static-publisher' ),
 							isError: true,
 						} );
 					}
@@ -63,7 +63,7 @@
 				.catch( function () {
 					setUi( {
 						busy: false,
-						message: __( 'The static publish request failed.', 'make-it-static' ),
+						message: __( 'The static publish request failed.', 'make-it-static-publisher' ),
 						isError: true,
 					} );
 				} );
@@ -71,14 +71,14 @@
 
 		return el(
 			PluginSidebar,
-			{ name: 'mis-sidebar', title: __( 'Make it Static', 'make-it-static' ), icon: 'download' },
+			{ name: 'mis-sidebar', title: __( 'Make it Static', 'make-it-static-publisher' ), icon: 'download' },
 			el(
 				'div',
 				{ className: 'mis-sidebar-panel', style: { padding: '16px' } },
 				el(
 					'p',
 					{},
-					__( 'Publish this post to the static site.', 'make-it-static' )
+					__( 'Publish this post to the static site.', 'make-it-static-publisher' )
 				),
 				el(
 					Button,
@@ -88,8 +88,8 @@
 						disabled: ui.busy || ! postId,
 					},
 					ui.busy
-						? __( 'Queuing…', 'make-it-static' )
-						: __( 'Publish static', 'make-it-static' )
+						? __( 'Queuing…', 'make-it-static-publisher' )
+						: __( 'Publish static', 'make-it-static-publisher' )
 				),
 				ui.busy && el( Spinner, {} ),
 				ui.message &&
@@ -102,5 +102,5 @@
 		);
 	}
 
-	registerPlugin( 'make-it-static', { render: MisSidebar } );
+	registerPlugin( 'make-it-static-publisher', { render: MisSidebar } );
 } )( window.wp );

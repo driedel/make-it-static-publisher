@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * Settings storage helpers and the "Make it Static" settings page.
  *
@@ -8,11 +8,11 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads/writes the single `mis_settings` option and renders the admin page.
+ * Reads/writes the single `mispub_settings` option and renders the admin page.
  */
-class MIS_Settings {
+class MISPUB_Settings {
 
-	const OPTION = 'mis_settings';
+	const OPTION = 'mispub_settings';
 
 	const OPTION_FLAGS = array( 'bundle_css', 'bundle_js', 'compress_images', 'compress_html', 'convert_fonts' );
 
@@ -115,7 +115,7 @@ class MIS_Settings {
 		add_action( 'admin_menu', array( __CLASS__, 'add_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
-		add_action( 'wp_ajax_mis_test_connection', array( __CLASS__, 'ajax_test_connection' ) );
+		add_action( 'wp_ajax_mispub_test_connection', array( __CLASS__, 'ajax_test_connection' ) );
 	}
 
 	/**
@@ -140,7 +140,7 @@ class MIS_Settings {
 	 */
 	public static function register_setting(): void {
 		register_setting(
-			'mis_settings',
+			'mispub_settings',
 			self::OPTION,
 			array(
 				'type'              => 'array',
@@ -218,18 +218,18 @@ class MIS_Settings {
 
 		wp_enqueue_script(
 			'mis-settings',
-			MIS_PLUGIN_URL . 'assets/js/mis-settings.js',
+			MISPUB_PLUGIN_URL . 'assets/js/mis-settings.js',
 			array(),
-			MIS_VERSION,
+			MISPUB_VERSION,
 			true
 		);
 
 		wp_localize_script(
 			'mis-settings',
-			'misSettings',
+			'mispubSettings',
 			array(
 				'ajaxurl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'mis_admin_nonce' ),
+				'nonce'   => wp_create_nonce( 'mispub_admin_nonce' ),
 				'strings' => array(
 					'testing' => __( 'Testing connection…', 'make-it-static-publisher' ),
 					'error'   => __( 'The connection test failed unexpectedly.', 'make-it-static-publisher' ),
@@ -240,7 +240,7 @@ class MIS_Settings {
 		$css = '.mis-test-result{display:inline-block;margin-top:8px;padding:6px 10px;border-left:4px solid #72aee6;background:#f0f6fb;}'
 			. '.mis-test-result.mis-test-ok{border-color:#00a32a;background:#edfaef;}'
 			. '.mis-test-result.mis-test-error{border-color:#d63638;background:#fcf0f1;}';
-		wp_register_style( 'mis-settings-inline', false, array(), MIS_VERSION );
+		wp_register_style( 'mis-settings-inline', false, array(), MISPUB_VERSION );
 		wp_enqueue_style( 'mis-settings-inline' );
 		wp_add_inline_style( 'mis-settings-inline', $css );
 	}
@@ -251,7 +251,7 @@ class MIS_Settings {
 	 * @return void
 	 */
 	public static function ajax_test_connection(): void {
-		check_ajax_referer( 'mis_admin_nonce', 'nonce' );
+		check_ajax_referer( 'mispub_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
@@ -264,7 +264,7 @@ class MIS_Settings {
 			);
 		}
 
-		$response = ( new MIS_API_Client() )->health();
+		$response = ( new MISPUB_API_Client() )->health();
 
 		if ( is_wp_error( $response ) ) {
 			wp_send_json_error(
@@ -317,16 +317,16 @@ class MIS_Settings {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<?php settings_errors( 'mis_settings' ); ?>
+			<?php settings_errors( 'mispub_settings' ); ?>
 			<form method="post" action="options.php">
-				<?php settings_fields( 'mis_settings' ); ?>
+				<?php settings_fields( 'mispub_settings' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
 							<label for="mis-api-base-url"><?php esc_html_e( 'API base URL', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<input type="url" class="regular-text" id="mis-api-base-url" name="mis_settings[api_base_url]"
+							<input type="url" class="regular-text" id="mis-api-base-url" name="mispub_settings[api_base_url]"
 								value="<?php echo esc_attr( $settings['api_base_url'] ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Base URL of the Make it Static API service.', 'make-it-static-publisher' ); ?>
@@ -351,7 +351,7 @@ class MIS_Settings {
 									<?php esc_html_e( 'The secret is defined via the MAKE_IT_STATIC_HMAC_SECRET constant in wp-config.php and cannot be changed here.', 'make-it-static-publisher' ); ?>
 								</p>
 							<?php else : ?>
-								<input type="password" class="regular-text" id="mis-hmac-secret" name="mis_settings[hmac_secret]"
+								<input type="password" class="regular-text" id="mis-hmac-secret" name="mispub_settings[hmac_secret]"
 									value="" autocomplete="new-password" />
 								<p class="description">
 									<?php esc_html_e( 'Shared secret used to sign publish requests. Leave empty to keep the current secret.', 'make-it-static-publisher' ); ?>
@@ -364,7 +364,7 @@ class MIS_Settings {
 							<label for="mis-scrape-url-base"><?php esc_html_e( 'Scrape URL base', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<input type="url" class="regular-text" id="mis-scrape-url-base" name="mis_settings[scrape_url_base]"
+							<input type="url" class="regular-text" id="mis-scrape-url-base" name="mispub_settings[scrape_url_base]"
 								value="<?php echo esc_attr( $settings['scrape_url_base'] ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Optional. Overrides the URL the service uses to scrape this site — set it only when the service must reach the site through an internal address (e.g. a Docker network alias). The URL host becomes the site identity on the service (the S3 prefix / CloudFront origin path): publishing with a different host deploys to a different prefix. Defaults to the WordPress home URL.', 'make-it-static-publisher' ); ?>
@@ -376,7 +376,7 @@ class MIS_Settings {
 							<label for="mis-cloudfront-id"><?php esc_html_e( 'CloudFront distribution ID', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<input type="text" class="regular-text" id="mis-cloudfront-id" name="mis_settings[cloudfront_distribution_id]"
+							<input type="text" class="regular-text" id="mis-cloudfront-id" name="mispub_settings[cloudfront_distribution_id]"
 								value="<?php echo esc_attr( $settings['cloudfront_distribution_id'] ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Optional. When set, the API creates a cache invalidation after each publish.', 'make-it-static-publisher' ); ?>
@@ -388,7 +388,7 @@ class MIS_Settings {
 							<label for="mis-extra-cdn"><?php esc_html_e( 'Extra CDN domains', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<textarea class="large-text code" rows="4" id="mis-extra-cdn" name="mis_settings[extra_cdn]"><?php echo esc_textarea( $settings['extra_cdn'] ); ?></textarea>
+							<textarea class="large-text code" rows="4" id="mis-extra-cdn" name="mispub_settings[extra_cdn]"><?php echo esc_textarea( $settings['extra_cdn'] ); ?></textarea>
 							<p class="description">
 								<?php esc_html_e( 'Optional. One domain per line; asset URLs on these domains are treated as local.', 'make-it-static-publisher' ); ?>
 							</p>
@@ -401,7 +401,7 @@ class MIS_Settings {
 								<?php foreach ( $checkbox_flags as $flag => $label ) : ?>
 									<label for="mis-option-<?php echo esc_attr( $flag ); ?>">
 										<input type="checkbox" id="mis-option-<?php echo esc_attr( $flag ); ?>"
-											name="mis_settings[options][<?php echo esc_attr( $flag ); ?>]" value="1"
+											name="mispub_settings[options][<?php echo esc_attr( $flag ); ?>]" value="1"
 											<?php checked( ! empty( $settings['options'][ $flag ] ) ); ?> />
 										<?php echo esc_html( $label ); ?>
 									</label><br />
@@ -417,7 +417,7 @@ class MIS_Settings {
 							<label for="mis-retry-count"><?php esc_html_e( 'Retry count', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<input type="number" min="0" max="10" step="1" id="mis-retry-count" name="mis_settings[retry_count]"
+							<input type="number" min="0" max="10" step="1" id="mis-retry-count" name="mispub_settings[retry_count]"
 								value="<?php echo esc_attr( (string) $settings['retry_count'] ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'How many times a failed publish job is re-submitted (0–10).', 'make-it-static-publisher' ); ?>
@@ -429,7 +429,7 @@ class MIS_Settings {
 							<label for="mis-debounce-interval"><?php esc_html_e( 'Debounce interval (seconds)', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<input type="number" min="5" step="1" id="mis-debounce-interval" name="mis_settings[debounce_interval]"
+							<input type="number" min="5" step="1" id="mis-debounce-interval" name="mispub_settings[debounce_interval]"
 								value="<?php echo esc_attr( (string) $settings['debounce_interval'] ); ?>" />
 							<p class="description">
 								<?php esc_html_e( 'Publish triggers are coalesced and run this many seconds after the last change (minimum 5).', 'make-it-static-publisher' ); ?>
@@ -441,7 +441,7 @@ class MIS_Settings {
 							<label for="mis-auto-publish"><?php esc_html_e( 'Automatic publish', 'make-it-static-publisher' ); ?></label>
 						</th>
 						<td>
-							<select id="mis-auto-publish" name="mis_settings[auto_publish]">
+							<select id="mis-auto-publish" name="mispub_settings[auto_publish]">
 								<option value="always" <?php selected( $settings['auto_publish'], 'always' ); ?>><?php esc_html_e( 'Every save', 'make-it-static-publisher' ); ?></option>
 								<option value="first_publish" <?php selected( $settings['auto_publish'], 'first_publish' ); ?>><?php esc_html_e( 'Only first publish', 'make-it-static-publisher' ); ?></option>
 								<option value="manual" <?php selected( $settings['auto_publish'], 'manual' ); ?>><?php esc_html_e( 'Manual only', 'make-it-static-publisher' ); ?></option>
@@ -458,7 +458,7 @@ class MIS_Settings {
 								<?php foreach ( $public_types as $post_type ) : ?>
 									<label for="mis-post-type-<?php echo esc_attr( $post_type->name ); ?>">
 										<input type="checkbox" id="mis-post-type-<?php echo esc_attr( $post_type->name ); ?>"
-											name="mis_settings[post_types][]" value="<?php echo esc_attr( $post_type->name ); ?>"
+											name="mispub_settings[post_types][]" value="<?php echo esc_attr( $post_type->name ); ?>"
 											<?php checked( in_array( $post_type->name, (array) $settings['post_types'], true ) ); ?> />
 										<?php echo esc_html( $post_type->labels->singular_name ); ?>
 									</label><br />

@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * HMAC request signer for the Make it Static API.
  *
@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Builds the signature headers required by POST /publish.
  */
-final class MIS_Signer {
+final class MISPUB_Signer {
 
 	/**
 	 * Returns the signature headers for a raw request body.

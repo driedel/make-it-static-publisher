@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * Debounced publish orchestration for Make it Static.
  *
@@ -10,11 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Coalesces publish triggers and talks to the API client.
  */
-class MIS_Publisher {
+class MISPUB_Publisher {
 
-	const PENDING_TRANSIENT  = 'mis_pending_publish';
-	const FOLLOWUP_TRANSIENT = 'mis_followup_publish';
-	const RUN_HOOK           = 'mis_run_publish';
+	const PENDING_TRANSIENT  = 'mispub_pending_publish';
+	const FOLLOWUP_TRANSIENT = 'mispub_followup_publish';
+	const RUN_HOOK           = 'mispub_run_publish';
 
 	/**
 	 * Wire WordPress hooks.
@@ -37,7 +37,7 @@ class MIS_Publisher {
 		if ( 'publish' !== $new_status ) {
 			return;
 		}
-		$mode = (string) MIS_Settings::get( 'auto_publish', 'always' );
+		$mode = (string) MISPUB_Settings::get( 'auto_publish', 'always' );
 		if ( 'manual' === $mode ) {
 			return;
 		}
@@ -60,7 +60,7 @@ class MIS_Publisher {
 	 * @param int $post_id Post ID.
 	 */
 	public static function on_remove_post( int $post_id ): void {
-		if ( 'manual' === (string) MIS_Settings::get( 'auto_publish', 'always' ) ) {
+		if ( 'manual' === (string) MISPUB_Settings::get( 'auto_publish', 'always' ) ) {
 			return;
 		}
 		$post = get_post( $post_id );
@@ -99,7 +99,7 @@ class MIS_Publisher {
 	 * Cron callback: publish once nothing is active, otherwise queue one follow-up run.
 	 */
 	public static function run_scheduled_publish(): void {
-		if ( MIS_Job_Store::count_active() > 0 ) {
+		if ( MISPUB_Job_Store::count_active() > 0 ) {
 			// At most one queued follow-up: the single re-scheduled event itself.
 			set_transient( self::FOLLOWUP_TRANSIENT, (int) get_transient( self::PENDING_TRANSIENT ), HOUR_IN_SECONDS );
 			if ( ! wp_next_scheduled( self::RUN_HOOK ) ) {
@@ -127,7 +127,7 @@ class MIS_Publisher {
 	 */
 	public static function publish_now( int $post_id = 0 ) {
 		$post_id = max( 0, $post_id );
-		$base    = trim( (string) MIS_Settings::get( 'scrape_url_base', '' ) );
+		$base    = trim( (string) MISPUB_Settings::get( 'scrape_url_base', '' ) );
 		if ( '' === $base ) {
 			$base = home_url();
 		}
@@ -135,7 +135,7 @@ class MIS_Publisher {
 		if ( $post_id > 0 ) {
 			$permalink = get_permalink( $post_id );
 			if ( ! $permalink ) {
-				return new WP_Error( 'mis_invalid_post', __( 'Cannot determine the permalink for this post.', 'make-it-static-publisher' ) );
+				return new WP_Error( 'mispub_invalid_post', __( 'Cannot determine the permalink for this post.', 'make-it-static-publisher' ) );
 			}
 			$path = wp_parse_url( $permalink, PHP_URL_PATH );
 			$path = is_string( $path ) && '' !== $path ? $path : '/';
@@ -151,12 +151,12 @@ class MIS_Publisher {
 		$args = array(
 			'url'                        => $url,
 			'post_id'                    => $payload_post_id,
-			'cloudfront_distribution_id' => (string) MIS_Settings::get( 'cloudfront_distribution_id', '' ),
+			'cloudfront_distribution_id' => (string) MISPUB_Settings::get( 'cloudfront_distribution_id', '' ),
 			'extra_cdn'                  => self::extra_cdn_with_home_host( $base ),
-			'options'                    => (array) MIS_Settings::get( 'options', array() ),
+			'options'                    => (array) MISPUB_Settings::get( 'options', array() ),
 		);
 
-		$client = new MIS_API_Client();
+		$client = new MISPUB_API_Client();
 		$result = $client->publish( $args );
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -164,10 +164,10 @@ class MIS_Publisher {
 
 		$job_id = isset( $result['job_id'] ) ? (string) $result['job_id'] : '';
 		if ( '' === $job_id ) {
-			return new WP_Error( 'mis_missing_job_id', __( 'The service did not return a job ID.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_missing_job_id', __( 'The service did not return a job ID.', 'make-it-static-publisher' ) );
 		}
 
-		$row_id = MIS_Job_Store::insert(
+		$row_id = MISPUB_Job_Store::insert(
 			array(
 				'job_id'  => $job_id,
 				'post_id' => $post_id,
@@ -178,7 +178,7 @@ class MIS_Publisher {
 		);
 
 		if ( false === $row_id ) {
-			return new WP_Error( 'mis_store_error', __( 'Could not store the publish job.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_store_error', __( 'Could not store the publish job.', 'make-it-static-publisher' ) );
 		}
 
 		return $row_id;
@@ -197,10 +197,10 @@ class MIS_Publisher {
 			$payload = json_decode( $payload, true );
 		}
 		if ( ! is_array( $payload ) || empty( $payload['url'] ) || empty( $payload['post_id'] ) ) {
-			return new WP_Error( 'mis_invalid_payload', __( 'The stored job payload is missing or invalid.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_invalid_payload', __( 'The stored job payload is missing or invalid.', 'make-it-static-publisher' ) );
 		}
 
-		$client = new MIS_API_Client();
+		$client = new MISPUB_API_Client();
 		$result = $client->publish( $payload );
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -208,10 +208,10 @@ class MIS_Publisher {
 
 		$job_id = isset( $result['job_id'] ) ? (string) $result['job_id'] : '';
 		if ( '' === $job_id ) {
-			return new WP_Error( 'mis_missing_job_id', __( 'The service did not return a job ID.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_missing_job_id', __( 'The service did not return a job ID.', 'make-it-static-publisher' ) );
 		}
 
-		$updated = MIS_Job_Store::update(
+		$updated = MISPUB_Job_Store::update(
 			(int) $row['id'],
 			array(
 				'job_id'   => $job_id,
@@ -223,7 +223,7 @@ class MIS_Publisher {
 		);
 
 		if ( ! $updated ) {
-			return new WP_Error( 'mis_store_error', __( 'Could not update the publish job.', 'make-it-static-publisher' ) );
+			return new WP_Error( 'mispub_store_error', __( 'Could not update the publish job.', 'make-it-static-publisher' ) );
 		}
 
 		return (int) $row['id'];
@@ -235,7 +235,7 @@ class MIS_Publisher {
 	 * @return array
 	 */
 	private static function enabled_post_types(): array {
-		return array_map( 'strval', (array) MIS_Settings::get( 'post_types', array( 'post', 'page' ) ) );
+		return array_map( 'strval', (array) MISPUB_Settings::get( 'post_types', array( 'post', 'page' ) ) );
 	}
 
 	/**
@@ -244,7 +244,7 @@ class MIS_Publisher {
 	 * @return int
 	 */
 	private static function debounce_interval(): int {
-		return max( 1, (int) MIS_Settings::get( 'debounce_interval', 60 ) );
+		return max( 1, (int) MISPUB_Settings::get( 'debounce_interval', 60 ) );
 	}
 
 	/**
@@ -261,7 +261,7 @@ class MIS_Publisher {
 	 * @return array
 	 */
 	private static function extra_cdn_with_home_host( string $base ): array {
-		$domains = MIS_Settings::get_extra_cdn();
+		$domains = MISPUB_Settings::get_extra_cdn();
 
 		$home = wp_parse_url( home_url() );
 		$from = wp_parse_url( $base );

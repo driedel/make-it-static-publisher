@@ -1,4 +1,4 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
  * Core plugin bootstrap.
  *
@@ -10,21 +10,21 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Loads all plugin classes and wires their hooks.
  */
-final class MIS_Plugin {
+final class MISPUB_Plugin {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var MIS_Plugin|null
+	 * @var MISPUB_Plugin|null
 	 */
-	private static ?MIS_Plugin $instance = null;
+	private static ?MISPUB_Plugin $instance = null;
 
 	/**
 	 * Returns the singleton instance.
 	 *
-	 * @return MIS_Plugin
+	 * @return MISPUB_Plugin
 	 */
-	public static function instance(): MIS_Plugin {
+	public static function instance(): MISPUB_Plugin {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
 		}
@@ -55,7 +55,7 @@ final class MIS_Plugin {
 		);
 
 		foreach ( $files as $file ) {
-			$path = MIS_PLUGIN_DIR . 'includes/' . $file;
+			$path = MISPUB_PLUGIN_DIR . 'includes/' . $file;
 			if ( file_exists( $path ) ) {
 				require_once $path;
 			}
@@ -67,11 +67,11 @@ final class MIS_Plugin {
 	 */
 	public function init(): void {
 		$components = array(
-			'MIS_Settings',
-			'MIS_Publisher',
-			'MIS_Poller',
-			'MIS_Admin',
-			'MIS_Post_UI',
+			'MISPUB_Settings',
+			'MISPUB_Publisher',
+			'MISPUB_Poller',
+			'MISPUB_Admin',
+			'MISPUB_Post_UI',
 		);
 
 		foreach ( $components as $class ) {

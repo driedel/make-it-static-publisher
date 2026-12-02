@@ -21,33 +21,43 @@ code.
 1. **Text domain = slug.** Every i18n call (`__`, `_e`, `_x`, `_n`, `esc_html__`,
    `esc_html_e`, `esc_attr__`, `esc_html_x`, …) uses `'make-it-static-publisher'` as its
    last argument, and the plugin header has `Text Domain: make-it-static-publisher`.
-   Internal identifiers (`mis_settings` option, `mis_jobs` table, `mis_*` hooks/transients,
-   `MIS_*` constants, the settings page slug `options-general.php?page=make-it-static`)
-   are NOT the text domain — never rename them for wp.org reasons.
-2. **Regenerate the POT** after adding/changing strings:
+   Internal identifiers are NOT the text domain and must never be renamed to match it.
+2. **Distinctive prefix ≥ 4 chars.** WordPress.org review rejects 3-character prefixes,
+   so every PHP symbol/string uses `mispub_`/`MISPUB_`: the `mispub_settings` option,
+   the `mispub_jobs` table, `mispub_*` hooks/transients/AJAX actions/WP_Error codes,
+   `MISPUB_*` classes and constants, and the `mispub-jobs` admin page slug. The original
+   `mis_`/`MIS_` prefix was rejected for this reason — never reintroduce it.
+   Deliberate keep-list (do NOT rename these): file names `class-mis-*.php`, CSS
+   classes/ids and keyframes (`mis-*`, e.g. `.mis-badge`, `#mis-republish-site`,
+   `@keyframes mis-spin`), the settings page slug `make-it-static` (plus its
+   `settings_page_make-it-static` hook and `options-general.php?page=make-it-static`
+   URLs), the `MAKE_IT_STATIC_HMAC_SECRET` constant, Docker/service names like
+   `make-it-static-api`, the `MakeItStaticBot/1.0` user agent, and the text domain
+   itself.
+3. **Regenerate the POT** after adding/changing strings:
    `docker run --rm -v "$PWD:/plugin" wordpress:cli wp i18n make-pot /plugin /plugin/languages/make-it-static-publisher.pot --domain=make-it-static-publisher`
    Keep translators comments on every string with placeholders.
-3. **Escape on output** (`esc_html__`, `esc_attr`, `esc_url`, …). Known-accepted patterns
+4. **Escape on output** (`esc_html__`, `esc_attr`, `esc_url`, …). Known-accepted patterns
    that carry justified `phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped`
    annotations (do NOT remove them): `echo` of `render_detail_section()` (HTML assembled
    from escaped parts) and `printf` of integers via `%d` (`$attempts`, `$remaining`).
-4. **Custom-table queries** (`includes/class-mis-job-store.php`) carry justified ignores:
+5. **Custom-table queries** (`includes/class-mis-job-store.php`) carry justified ignores:
    `WordPress.DB.DirectDatabaseQuery.DirectQuery`/`NoCaching` (no higher-level API for
    custom tables; the 30 s poller must read fresh rows) and
    `PluginCheck.Security.DirectDB.UnescapedDBParameter` (table name derives from
    `$wpdb->prefix` only). `uninstall.php`'s `DROP TABLE` carries the `SchemaChange` ignore.
    Never silence a Plugin Check finding without a reason in the annotation.
-5. **Package hygiene** (`.distignore` is the source of truth): dev files (`.github`,
+6. **Package hygiene** (`.distignore` is the source of truth): dev files (`.github`,
    `AGENTS.md`, `.kimi-code`, dotfiles, README/CHANGELOG) must stay excluded; never ship
    `.DS_Store`. The plugin ZIP root folder must be `make-it-static-publisher/`.
-6. **No telemetry, no third-party calls**: the only outbound HTTP goes to the user-configured
+7. **No telemetry, no third-party calls**: the only outbound HTTP goes to the user-configured
    service URL. Keep it that way.
 
 ## Version alignment (release gate)
 
 Three values must match exactly (the deploy workflow fails otherwise):
 
-- `Version:` header and `MIS_VERSION` in `make-it-static.php`
+- `Version:` header and `MISPUB_VERSION` in `make-it-static.php`
 - `Stable tag:` in `readme.txt`
 - the git tag (`vX.Y.Z`, no `v` in the other two)
 

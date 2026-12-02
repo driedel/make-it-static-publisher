@@ -1,6 +1,6 @@
-<?php
+<?php // phpcs:ignore WordPress.Files.FileName.InvalidClassFileName -- File name intentionally keeps the class-mis-* pattern (keep-list); the wp.org prefix rule applies to symbols, not file names.
 /**
- * Persistence layer for Make it Static jobs (custom table {$wpdb->prefix}mis_jobs).
+ * Persistence layer for Make it Static jobs (custom table {$wpdb->prefix}mispub_jobs).
  *
  * @package Make_It_Static
  */
@@ -8,9 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * CRUD for the mis_jobs table.
+ * CRUD for the mispub_jobs table.
  */
-class MIS_Job_Store {
+class MISPUB_Job_Store {
 
 	/**
 	 * Terminal job statuses (RQ).
@@ -41,7 +41,7 @@ class MIS_Job_Store {
 	 */
 	private static function table(): string {
 		global $wpdb;
-		return $wpdb->prefix . 'mis_jobs';
+		return $wpdb->prefix . 'mispub_jobs';
 	}
 
 	/**
@@ -166,7 +166,7 @@ class MIS_Job_Store {
 		global $wpdb;
 
 		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mis_jobs', never user input; fresh rows are required every poll.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mispub_jobs', never user input; fresh rows are required every poll.
 		$row = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			ARRAY_A
@@ -182,7 +182,7 @@ class MIS_Job_Store {
 		global $wpdb;
 
 		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mis_jobs', never user input; fresh rows are required every poll.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mispub_jobs', never user input; fresh rows are required every poll.
 		$row = $wpdb->get_row(
 			$wpdb->prepare( "SELECT * FROM {$table} WHERE job_id = %s ORDER BY id DESC LIMIT 1", $job_id ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			ARRAY_A
@@ -201,7 +201,7 @@ class MIS_Job_Store {
 		global $wpdb;
 
 		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mis_jobs', never user input; fresh rows are required every poll.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mispub_jobs', never user input; fresh rows are required every poll.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare( "SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", max( 1, $limit ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			ARRAY_A
@@ -222,7 +222,7 @@ class MIS_Job_Store {
 		$inactive     = array_merge( self::TERMINAL, array( 'expired' ) );
 		$placeholders = implode( ', ', array_fill( 0, count( $inactive ), '%s' ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mis_jobs', never user input; fresh rows are required every poll.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mispub_jobs', never user input; fresh rows are required every poll.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Placeholders are generated from the value count and all values are prepared.
@@ -245,7 +245,7 @@ class MIS_Job_Store {
 		$inactive     = array_merge( self::TERMINAL, array( 'expired' ) );
 		$placeholders = implode( ', ', array_fill( 0, count( $inactive ), '%s' ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mis_jobs', never user input; fresh rows are required every poll.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $table is $wpdb->prefix . 'mispub_jobs', never user input; fresh rows are required every poll.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Placeholders are generated from the value count and all values are prepared.
