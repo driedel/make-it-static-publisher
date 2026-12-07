@@ -82,7 +82,7 @@ jobs:
 
   assets:
     name: Sync readme.txt and assets
-    needs: verify
+    needs: [verify, deploy]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
