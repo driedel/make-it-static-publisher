@@ -27,7 +27,7 @@ jobs:
           VERSION="${TAG#v}"
           test -n "$VERSION"
           grep -E "Version:[[:space:]]+$VERSION([^0-9.]|$)" make-it-static.php
-          grep -F "define( 'MIS_VERSION', '$VERSION' );" make-it-static.php
+          grep -F "define( 'MISPUB_VERSION', '$VERSION' );" make-it-static.php
           grep -E "Stable tag:[[:space:]]+$VERSION([^0-9.]|$)" readme.txt
           grep -F "= $VERSION =" readme.txt
           grep -F "[$VERSION]" CHANGELOG.md
