@@ -65,6 +65,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Git tags carry a leading "v" (vX.Y.Z); SVN tags and the readme
+      # Stable tag must be the bare version (X.Y.Z).
+      - name: Resolve plugin version
+        run: echo "PLUGIN_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
       - name: Deploy to WordPress.org SVN
         uses: 10up/action-wordpress-plugin-deploy@2.3.0
         with:
@@ -73,7 +78,7 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: make-it-static-publisher
-          VERSION: ${{ github.event.release.tag_name }}
+          VERSION: ${{ env.PLUGIN_VERSION }}
 
       - name: Attach ZIP to release
         uses: softprops/action-gh-release@v2
@@ -88,10 +93,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Resolve plugin version
+        run: echo "PLUGIN_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
       - name: Update readme.txt and .wordpress-org assets
         uses: 10up/action-wordpress-plugin-asset-update@2.2.0
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: make-it-static-publisher
-          VERSION: ${{ github.event.release.tag_name }}
+          VERSION: ${{ env.PLUGIN_VERSION }}
