@@ -105,7 +105,11 @@ Check when: changing the deploy workflow.
 Rule: users are only notified on version bumps; trunk readme must reflect the current
 version.
 Status: enforced by the release gate (version trio + changelog entries — see SKILL.md).
-Check when: every release (the `verify` job fails otherwise).
+Check when: every release (the `verify` job fails otherwise). Gotcha learned on the first
+deploy: git tags carry a leading `v` (`v1.0.0`) but the SVN tag directory and the readme
+`Stable tag:` must be the bare version (`1.0.0`) — `deploy.yml` strips the `v` before
+passing `VERSION` to the 10up actions. A mismatched SVN tag makes wp.org warn
+"The Stable Tag field is invalid … /trunk/ will be used instead."
 
 ### 16. Complete plugin at submission 📌
 Rule: names cannot be "reserved"; the submitted ZIP must be the full working plugin.
